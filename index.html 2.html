@@ -1,0 +1,2947 @@
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XGenAutomations — AI-Powered Buyer Access for Climate Tech</title>
+    <!-- Scripts & Fonts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cursor-size: 20px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Instrument Serif', serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404040;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .noise-bg {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .animate-ticker {
+            animation: ticker 40s linear infinite;
+        }
+
+        /* Mobile Performance Optimizations */
+        @media (max-width: 768px) {
+            .glass-panel {
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                background: rgba(10, 10, 10, 0.8);
+            }
+
+            .animate-float,
+            .animate-scan,
+            .animate-ticker {
+                animation: none !important;
+            }
+
+            .aura-background-component,
+            .noise-bg {
+                display: none !important;
+            }
+
+            /* Simplify complex gradients/shadows */
+            .shadow-2xl,
+            .shadow-xl {
+                box-shadow: none !important;
+            }
+
+            /* Flatten 3D transforms that might cause lag */
+            [class*="rotate-x-"],
+            [class*="rotate-y-"],
+            [class*="rotate-z-"],
+            .perspective-midrange,
+            .perspective-distant {
+                transform: none !important;
+                perspective: none !important;
+            }
+        }
+
+        ::selection {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+    </style>
+    <style>
+        @keyframes scan {
+            0% {
+                top: -10%;
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 110%;
+                opacity: 0;
+            }
+        }
+
+        .animate-scan {
+            animation: scan 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+    </style>
+    <script>
+        // Configure Tailwind to include our custom 3D transform utilities
+        tailwind.config = {
+            theme: {
+                extend: {
+                    // Add any custom theme extensions here if needed
+                }
+            },
+            plugins: [
+                function ({ addUtilities }) {
+                    const rotateXUtilities = {};
+                    const rotateYUtilities = {};
+                    const rotateZUtilities = {};
+                    const rotateValues = [0, 5, 10, 15, 20, 30, 45, 75];
+                    // Generate rotate-x utilities
+                    rotateValues.forEach((value) => {
+                        rotateXUtilities[`.rotate-x-${value}`] = {
+                            '--tw-rotate-x': `${value}deg`,
+                            transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                        };
+                        if (value !== 0) {
+                            rotateXUtilities[`.-rotate-x-${value}`] = {
+                                '--tw-rotate-x': `-${value}deg`,
+                                transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                            };
+                        }
+                    });
+                    // Generate rotate-y utilities
+                    rotateValues.forEach((value) => {
+                        rotateYUtilities[`.rotate-y-${value}`] = {
+                            '--tw-rotate-y': `${value}deg`,
+                            transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                        };
+                        if (value !== 0) {
+                            rotateYUtilities[`.-rotate-y-${value}`] = {
+                                '--tw-rotate-y': `-${value}deg`,
+                                transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                            };
+                        }
+                    });
+                    // Generate rotate-z utilities
+                    rotateValues.forEach((value) => {
+                        rotateZUtilities[`.rotate-z-${value}`] = {
+                            '--tw-rotate-z': `${value}deg`,
+                            transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                        };
+                        if (value !== 0) {
+                            rotateZUtilities[`.-rotate-z-${value}`] = {
+                                '--tw-rotate-z': `-${value}deg`,
+                                transform: `
+translate3d(var(--tw-translate-x, 0), var(--tw-translate-y, 0), var(--tw-translate-z, 0))
+rotateX(var(--tw-rotate-x, 0))
+rotateY(var(--tw-rotate-y, 0))
+rotateZ(var(--tw-rotate-z, 0))
+skewX(var(--tw-skew-x, 0))
+skewY(var(--tw-skew-y, 0))
+scaleX(var(--tw-scale-x, 1))
+scaleY(var(--tw-scale-y, 1))
+`.replace(/\\s+/g, ' ').trim(),
+                            };
+                        }
+                    });
+                    // Perspective utilities
+                    const perspectiveUtilities = {
+                        ".perspective-none": { perspective: "none" },
+                        ".perspective-dramatic": { perspective: "100px" },
+                        ".perspective-near": { perspective: "300px" },
+                        ".perspective-normal": { perspective: "500px" },
+                        ".perspective-midrange": { perspective: "800px" },
+                        ".perspective-distant": { perspective: "1200px" },
+                    };
+                    // Transform style utilities
+                    const transformStyleUtilities = {
+                        ".transform-style-preserve-3d": { "transform-style": "preserve-3d" },
+                        ".transform-style-flat": { "transform-style": "flat" },
+                    };
+                    addUtilities({
+                        ...rotateXUtilities,
+                        ...rotateYUtilities,
+                        ...rotateZUtilities,
+                        ...perspectiveUtilities,
+                        ...transformStyleUtilities,
+                    });
+                }
+            ]
+        };
+    </script>
+    <!-- Optimized Font Loading -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style id="border-gradient-shared-style">
+        [style*="--border-gradient"]::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: var(--border-radius-before, inherit);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            mask: linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            background: var(--border-gradient);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="selection:bg-indigo-500/30 text-white bg-[#050505] relative">
+    <!-- Background (component) added by Aura -->
+    <div class="aura-background-component top-0 w-full h-screen -z-10 absolute" data-alpha-mask="12"
+        style="mask-image: linear-gradient(to bottom, transparent, black 0%, black 12%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 0%, black 12%, transparent)">
+        <div class="aura-background-component top-0 w-full -z-10 absolute h-full">
+            <div data-us-project="G2OBjVkMrg8juHghbIqJ" style="width:1440px; height: 900px"></div>
+            <script type="text/javascript">
+                !function () {
+                    // Performance optimization: Only load heavy WebGL on desktop
+                    if (window.innerWidth < 768) {
+                        console.log("UnicornStudio skipped on mobile for performance.");
+                        return;
+                    }
+                    if (!window.UnicornStudio) {
+                        window.UnicornStudio = { isInitialized: !1 };
+                        var i = document.createElement("script");
+                        i.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.0.0/dist/unicornStudio.umd.js",
+                            i.onload = function () { window.UnicornStudio.isInitialized || (UnicornStudio.init(), window.UnicornStudio.isInitialized = !0) },
+                            (document.head || document.body).appendChild(i)
+                    }
+                }();
+            </script>
+        </div>
+    </div>
+    <!-- Vertical Grid Lines (Container Size) -->
+    <div class="fixed inset-0 z-0 pointer-events-none flex justify-center px-6">
+        <div class="w-full max-w-7xl h-full grid grid-cols-4 border-x border-white/5">
+            <div class="border-r border-white/5 h-full hidden md:block transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0"></div>
+            <div class="border-r border-white/5 h-full transition-all duration-700 ease-out" data-delay="100"></div>
+            <div class="border-r border-white/5 h-full hidden md:block transition-all duration-700 ease-out"
+                data-delay="200"></div>
+            <!-- Center line for mobile, 4 cols for desktop -->
+        </div>
+    </div>
+
+    <!-- Background Ambience -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 noise-bg"></div>
+        <div class="absolute top-[-10%] left-[20%] w-[30vw] h-[30vw] bg-emerald-900/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[10%] right-[10%] w-[40vw] h-[40vw] bg-neutral-800/20 rounded-full blur-[100px]">
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 flex justify-center pt-6 px-4">
+        <div
+            class="glass-panel rounded-full px-6 py-3 flex items-center justify-between gap-8 md:gap-12 transition-all duration-300 hover:border-white/20 duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+            <a href="#" class="font-serif text-xl italic tracking-tight hover:opacity-80 transition-opacity">
+                XGenAutomations.
+            </a>
+
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#protocol"
+                    class="text-xs font-medium text-neutral-400 hover:text-white transition-colors tracking-wide uppercase">
+                    Systems
+                </a>
+                <a href="#use-cases"
+                    class="hover:text-white transition-colors uppercase text-xs font-medium text-neutral-400 tracking-wide">
+                    Use-cases
+                </a>
+                <a href="#comparison"
+                    class="text-xs font-medium text-neutral-400 hover:text-white transition-colors tracking-wide uppercase">
+                    Why Us
+                </a>
+            </div>
+
+            <a href="https://cal.com/sanjeevanxgenautomations-jgbcm1/30min" target="_blank" rel="noopener noreferrer"
+                class="group flex items-center gap-2 text-xs font-medium bg-white text-black px-4 py-1.5 rounded-full hover:bg-neutral-200 transition-colors">
+                Access
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    data-lucide="arrow-right"
+                    class="lucide lucide-arrow-right group-hover:translate-x-0.5 transition-transform text-neutral-950 w-[24px] h-[12px] text-white"
+                    data-icon-replaced="true" style="width: 24px; height: 12px">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section
+        class="min-h-screen flex flex-col overflow-hidden z-10 pt-32 pr-6 pb-20 pl-6 relative items-center justify-center"
+        id="hero-section">
+        <div
+            class="flex flex-col transition-all duration-1000 text-center opacity-100 max-w-7xl mr-auto ml-auto translate-y-0 items-center">
+            <!-- Tag -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-[10px] uppercase tracking-widest text-neutral-400 mb-8 animate-float transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                LIVE · Climate-Tech GTM Systems
+            </div>
+
+            <!-- Headline -->
+            <h1 class="md:text-8xl lg:text-9xl leading-[0.9] bg-clip-text text-6xl font-normal text-transparent tracking-tight bg-gradient-to-b from-white via-white to-neutral-600 mb-8 transition-all duration-700 ease-out"
+                data-delay="100">
+                Unlock Buyer Access for Climate-Tech Companies
+                <br>
+                <span class="font-light italic text-neutral-500"></span>
+            </h1>
+
+            <!-- Subhead -->
+            <p class="text-lg md:text-xl text-neutral-400 max-w-xl leading-relaxed mb-12 font-light transition-all duration-700 ease-out"
+                data-delay="200">
+                We build automated buyer-access systems that turn pilots into signed contracts in complex markets.
+            </p>
+
+            <!-- Hero Visual/Showcase -->
+            <div class="relative w-full max-w-full aspect-[16/10] md:aspect-video mt-12 group perspective-midrange transition-all duration-700 ease-out"
+                data-delay="300">
+                <!-- Glow behind -->
+                <div
+                    class="absolute inset-0 bg-gradient-to-tr from-emerald-500/30 via-teal-500/20 to-emerald-900/30 blur-[90px] opacity-60 group-hover:opacity-80 transition-opacity duration-1000">
+                </div>
+
+                <!-- Main Card (Modified for contrast) -->
+                <div class="overflow-hidden origin-bottom transform-style-preserve-3d bg-[#161618] w-full h-full rounded-xl relative shadow-2xl rotate-x-45 will-change-transform"
+                    style="position: relative; --border-gradient: linear-gradient(0deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0)); --border-radius-before: 12px; --tw-scale-x: 0.9; --tw-scale-y: 0.9; --tw-rotate-x: 45deg;"
+                    id="hero-dashboard">
+                    <!-- Fake Browser Header -->
+                    <div
+                        class="h-10 border-b border-white/5 bg-white/[0.02] flex items-center justify-between px-4 relative z-20">
+                        <div class="flex items-center gap-4">
+                            <div class="flex gap-1.5">
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-white/10 group-hover:bg-[#FF5F57] transition-colors duration-300">
+                                </div>
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-white/10 group-hover:bg-[#FEBC2E] transition-colors duration-300">
+                                </div>
+                                <div
+                                    class="w-2.5 h-2.5 rounded-full bg-white/10 group-hover:bg-[#28C840] transition-colors duration-300">
+                                </div>
+                            </div>
+                            <!-- URL Bar -->
+                            <div
+                                class="flex items-center gap-2 px-3 py-1 rounded bg-black/20 border border-white/5 text-[10px] text-neutral-500 font-mono transition-colors group-hover:border-white/10 group-hover:text-neutral-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="opacity-50">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>XGenAutomations.com/analytics</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex -space-x-2">
+                                <div
+                                    class="w-5 h-5 rounded-full bg-indigo-500 border border-[#161618] flex items-center justify-center text-[8px] text-white font-medium shadow-sm">
+                                    JD
+                                </div>
+                                <div
+                                    class="w-5 h-5 rounded-full bg-emerald-500 border border-[#161618] flex items-center justify-center text-[8px] text-white font-medium shadow-sm">
+                                    AL
+                                </div>
+                            </div>
+                            <div class="h-3 w-px bg-white/10"></div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="text-neutral-600 hover:text-white transition-colors cursor-pointer">
+                                <circle cx="11" cy="11" r="8" class=""></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div class="flex h-[calc(100%-40px)] relative">
+                        <div class="absolute inset-0 noise-bg opacity-10 pointer-events-none"></div>
+
+                        <!-- Sidebar -->
+                        <div
+                            class="w-14 border-r border-white/5 flex flex-col items-center py-6 gap-6 bg-white/[0.01] z-10 hidden sm:flex">
+                            <div
+                                class="p-2 rounded-lg bg-white/10 text-white cursor-pointer shadow-[0_0_10px_rgba(255,255,255,0.1)]">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                                    <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                                    <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                                    <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+                                </svg>
+                            </div>
+                            <div
+                                class="p-2 rounded-lg text-neutral-600 hover:text-neutral-300 hover:bg-white/5 transition-all cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                </svg>
+                            </div>
+                            <div
+                                class="p-2 rounded-lg text-neutral-600 hover:text-neutral-300 hover:bg-white/5 transition-all cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" x2="12" y1="15" y2="3"></line>
+                                </svg>
+                            </div>
+                            <div
+                                class="mt-auto p-2 rounded-lg text-neutral-600 hover:text-neutral-300 hover:bg-white/5 transition-all cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+                                    </path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Main Area -->
+                        <div
+                            class="flex-1 md:p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-y-auto z-10 scrollbar-none pt-6 pr-6 pb-6 pl-6 relative gap-x-6 gap-y-6">
+                            <!-- Card 1: Metrics -->
+                            <div class="col-span-1 lg:col-span-2 space-y-6">
+                                <!-- Top Metrics Row -->
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    <div
+                                        class="p-4 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors group/metric">
+                                        <div
+                                            class="text-[10px] text-neutral-500 font-mono mb-2 uppercase tracking-wider">
+                                            PROSPECTS ANALYZED
+                                        </div>
+                                        <div class="flex items-end justify-between">
+                                            <span class="text-2xl text-white font-medium tracking-tight">
+                                                124,672
+                                            </span>
+                                            <span
+                                                class="text-[10px] text-emerald-400 font-mono mb-1 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                                                ▲ 82%
+                                            </span>
+                                        </div>
+                                        <!-- Mini Bar Chart -->
+                                        <div class="flex items-end gap-1 h-6 mt-3">
+                                            <div
+                                                class="w-full bg-white/5 rounded-sm h-[40%] group-hover/metric:bg-emerald-500/40 transition-colors duration-500">
+                                            </div>
+                                            <div
+                                                class="w-full bg-white/5 rounded-sm h-[70%] group-hover/metric:bg-emerald-500/40 transition-colors duration-500 delay-75">
+                                            </div>
+                                            <div
+                                                class="w-full bg-white/5 rounded-sm h-[50%] group-hover/metric:bg-emerald-500/40 transition-colors duration-500 delay-100">
+                                            </div>
+                                            <div
+                                                class="w-full bg-emerald-500 rounded-sm h-[90%] shadow-[0_0_10px_rgba(16,185,129,0.4)]">
+                                            </div>
+                                            <div
+                                                class="w-full bg-white/5 rounded-sm h-[60%] group-hover/metric:bg-emerald-500/40 transition-colors duration-500 delay-150">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="p-4 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors group/metric">
+                                        <div
+                                            class="text-[10px] text-neutral-500 font-mono mb-2 uppercase tracking-wider">
+                                            QUALIFICATION RATE
+                                        </div>
+                                        <div class="flex items-end justify-between">
+                                            <span class="text-2xl text-white font-medium tracking-tight">
+                                                31.4%
+                                            </span>
+                                            <span
+                                                class="text-[10px] text-emerald-400 font-mono mb-1 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                                                +9.8%
+                                            </span>
+                                        </div>
+                                        <!-- Sparkline -->
+                                        <div class="mt-4 h-5 w-full flex items-center relative">
+                                            <div
+                                                class="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-500/10 to-transparent translate-x-[-100%] group-hover/metric:translate-x-[100%] transition-transform duration-1000">
+                                            </div>
+                                            <svg class="w-full h-full overflow-visible" viewBox="0 0 100 20"
+                                                preserveAspectRatio="none">
+                                                <path
+                                                    d="M0 10 L10 12 L20 8 L30 14 L40 10 L50 16 L60 5 L70 12 L80 10 L90 8 L100 10"
+                                                    fill="none" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.5"
+                                                    vector-effect="non-scaling-stroke"></path>
+                                                <circle cx="100" cy="10" r="2" fill="#34d399" class="animate-pulse">
+                                                </circle>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="hidden sm:block p-4 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors group/metric">
+                                        <div
+                                            class="text-[10px] text-neutral-500 font-mono mb-2 uppercase tracking-wider">
+                                            SYSTEM UPTIME
+                                        </div>
+                                        <div class="flex items-end justify-between">
+                                            <span class="text-2xl text-white font-medium tracking-tight">
+                                                99.98%
+                                            </span>
+                                        </div>
+                                        <div class="w-full bg-white/10 h-1 mt-6 rounded-full overflow-hidden">
+                                            <div class="w-[99%] h-full bg-emerald-500 relative">
+                                                <div class="absolute right-0 top-0 bottom-0 w-2 bg-white/50 blur-[2px]">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Main Chart Area -->
+                                <div
+                                    class="p-6 rounded-xl border border-white/5 bg-white/[0.02] relative overflow-hidden group/chart h-[240px] flex flex-col">
+                                    <div class="flex justify-between items-center mb-6 relative z-10">
+                                        <div class="text-sm font-medium text-neutral-200">
+                                            Revenue Growth
+                                        </div>
+                                        <div class="flex gap-1 bg-black/20 p-0.5 rounded-lg border border-white/5">
+                                            <span
+                                                class="px-2 py-0.5 rounded bg-white/10 text-[10px] text-white border border-white/5 shadow-sm">
+                                                1H
+                                            </span>
+                                            <span
+                                                class="px-2 py-0.5 rounded text-[10px] text-neutral-500 hover:text-white cursor-pointer transition-colors">
+                                                24H
+                                            </span>
+                                            <span
+                                                class="px-2 py-0.5 rounded text-[10px] text-neutral-500 hover:text-white cursor-pointer transition-colors">
+                                                7D
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Fake Chart -->
+                                    <div class="relative flex-1 w-full flex items-end gap-1 z-10">
+                                        <!-- Bars -->
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[40%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[60%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[30%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[50%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[80%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[45%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[70%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[90%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30 relative">
+                                            <div
+                                                class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-800 text-[9px] text-white px-1.5 py-0.5 rounded border border-white/10 opacity-0 group-hover/chart:opacity-100 transition-opacity whitespace-nowrap">
+                                                Peak: $92k
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[65%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[85%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[55%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                        <div
+                                            class="flex-1 bg-gradient-to-t from-emerald-500/10 to-transparent h-[75%] rounded-t-[1px] group-hover/chart:bg-emerald-500/20 transition-colors border-t border-emerald-500/30">
+                                        </div>
+                                    </div>
+
+                                    <!-- Grid lines -->
+                                    <div
+                                        class="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:linear-gradient(to_bottom,black,transparent)]">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Visualizer -->
+                            <div
+                                class="col-span-1 h-full min-h-[300px] bg-black/40 border border-white/5 rounded-xl relative overflow-hidden flex flex-col">
+                                <!-- Scan line -->
+                                <div
+                                    class="absolute top-0 left-0 w-full h-[2px] bg-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.5)] animate-scan z-20">
+                                </div>
+
+                                <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                    <span class="text-[10px] font-mono text-emerald-500 tracking-widest">
+                                        DECISION-MAKERS ENGAGED
+                                    </span>
+                                </div>
+
+                                <!-- Radar/Globe Effect -->
+                                <div class="flex absolute top-0 right-0 bottom-0 left-0 items-center justify-center">
+                                    <div
+                                        class="w-48 h-48 rounded-full border border-white/5 flex items-center justify-center relative">
+                                        <div
+                                            class="absolute inset-0 rounded-full border-t border-l border-emerald-500/20 animate-[spin_4s_linear_infinite]">
+                                        </div>
+                                        <div
+                                            class="absolute inset-2 rounded-full border-b border-r border-emerald-500/10 animate-[spin_6s_linear_infinite_reverse]">
+                                        </div>
+
+                                        <div
+                                            class="w-32 h-32 rounded-full border border-white/5 flex items-center justify-center relative bg-emerald-500/5 backdrop-blur-[1px]">
+                                            <div
+                                                class="absolute inset-0 rounded-full border-b border-emerald-500/40 animate-[spin_3s_linear_infinite_reverse]">
+                                            </div>
+                                            <div
+                                                class="w-16 h-16 rounded-full bg-emerald-500/20 blur-xl animate-pulse absolute">
+                                            </div>
+                                            <div class="relative z-10 flex flex-col items-center justify-center">
+                                                <span
+                                                    class="text-4xl font-mono font-medium text-white tracking-tighter drop-shadow-[0_0_15px_rgba(16,185,129,0.6)]">
+                                                    87
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Scanning Dots -->
+                                        <div
+                                            class="absolute top-8 right-10 w-1 h-1 bg-emerald-400 rounded-full animate-ping">
+                                        </div>
+                                        <div
+                                            class="absolute bottom-12 left-8 w-1 h-1 bg-emerald-400 rounded-full animate-ping delay-700">
+                                        </div>
+                                        <div class="absolute top-1/2 left-4 w-0.5 h-0.5 bg-white/50 rounded-full"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Bottom Log -->
+                                <div
+                                    class="mt-auto p-4 bg-gradient-to-t from-black via-black/90 to-transparent z-10 border-t border-white/5">
+                                    <div class="space-y-2 font-mono text-[9px] text-neutral-500">
+                                        <div class="flex gap-2 items-center">
+                                            <span class="text-neutral-700">10:42:01</span>
+                                            <span class="text-emerald-500/80">
+                                                AI targeting synced
+                                            </span>
+                                        </div>
+                                        <div class="flex gap-2 items-center">
+                                            <span class="text-neutral-700">10:42:03</span>
+                                            <span class="flex items-center gap-1">
+                                                <span class="w-1 h-1 rounded-full bg-emerald-500"></span>
+                                                Inbox warm-up complete
+                                            </span>
+                                        </div>
+                                        <div class="flex gap-2 items-center">
+                                            <span class="text-neutral-700">10:42:04</span>
+                                            <span class="">Reply intent detected</span>
+                                        </div>
+                                        <div class="flex gap-2 items-center">
+                                            <span class="text-neutral-700">10:42:05</span>
+                                            <span class="animate-pulse text-white/40">_</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Selected Work (Bento Grid) -->
+    <section class="max-w-7xl z-10 mr-auto ml-auto pt-32 pr-6 pb-32 pl-6 relative" id="projects">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <div class="">
+                <span class="text-emerald-500 text-xs font-mono tracking-widest uppercase mb-2 block">
+                    System Scenarios
+                </span>
+                <h2
+                    class="text-4xl md:text-5xl font-normal leading-tight transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                    Real Outcomes.
+                </h2>
+            </div>
+            <a href="#"
+                class="text-sm text-neutral-400 hover:text-white border-b border-neutral-800 hover:border-white transition-colors pb-0.5">
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[400px] gap-x-6 gap-y-6">
+            <!-- Item 1: Large Card -->
+            <div class="group md:col-span-2 relative rounded-3xl overflow-hidden bg-neutral-900 border border-white/5 cursor-pointer transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105 opacity-60 group-hover:opacity-40 bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/3ff0f777-6fef-48b9-81ec-9c3949d95efa_1600w.webp)]"
+                    style=""></div>
+                <div
+                    class="bg-gradient-to-t from-black via-black/40 to-transparent bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/1c8a4f42-8383-42b5-8225-2fe26499aecc_1600w.webp)] bg-cover bg-center absolute top-0 right-0 bottom-0 left-0">
+                </div>
+
+                <!-- Hover Button -->
+                <div
+                    class="absolute inset-0 flex items-center justify-center z-40 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" </svg>
+                        </button>
+                </div>
+
+                <div class="absolute bottom-0 left-0 p-8 w-full">
+                    <div class="flex justify-between items-end">
+                        <div class="">
+                            <span class="text-xs font-mono text-emerald-400 mb-2 block">
+                                Climate-Tech
+                            </span>
+                            <h3 class="text-3xl font-serif italic mb-2">Climate-Tech Go-To-Market Infrastructure</h3>
+                            <p class="text-neutral-400 text-sm max-w-md">
+                                Automated qualification, routing, and booking — no founder bottlenecks.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2: Vertical Card -->
+            <div class="group relative rounded-3xl overflow-hidden bg-neutral-900 border border-white/5 cursor-pointer transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="100">
+                <div class="absolute inset-0 bg-neutral-900 transition-colors group-hover:bg-neutral-800"></div>
+                <!-- Abstract visual -->
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-orange-500/20 rounded-full blur-[80px]">
+                </div>
+
+                <div
+                    class="absolute inset-0 flex items-center justify-center transition-transform duration-500 group-hover:scale-95 group-hover:opacity-50">
+                    <div
+                        class="relative w-48 h-64 border border-white/10 rounded-xl bg-black/40 backdrop-blur-md rotate-[6deg] group-hover:rotate-0 transition-transform duration-500 flex flex-col p-4 shadow-2xl">
+                        <div class="flex gap-2 mb-4">
+                            <div class="w-2 h-2 rounded-full bg-neutral-700"></div>
+                            <div class="w-2 h-2 rounded-full bg-neutral-700"></div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <div class="w-8 h-8 rounded-full bg-white/10"></div>
+                                <div class="w-16 h-2 bg-white/10 rounded"></div>
+                            </div>
+                            <div
+                                class="bg-gradient-to-br from-orange-500/20 to-transparent w-full h-24 border-white/5 border rounded">
+                            </div>
+                            <div class="w-full h-2 bg-white/10 rounded mt-2"></div>
+                            <div class="w-2/3 h-2 bg-white/10 rounded"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hover Button -->
+                <div
+                    class="absolute inset-0 flex items-center justify-center z-40 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-arrow-right w-4 h-4">
+                </div>
+
+                <div class="absolute bottom-0 left-0 p-8 w-full">
+                    <span class="text-xs font-mono text-orange-400 mb-1 block">
+                        Regulated Buyer Access Layer
+                    </span>
+                    <h3 class="text-xl font-medium">Decision-makers with budget authority — not pilots, not curiosity
+                        calls.</h3>
+                </div>
+            </div>
+
+            <!-- Item 3: Dark Card -->
+            <div class="group relative rounded-3xl overflow-hidden bg-[#0A0A0A] border border-white/5 cursor-pointer transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="200">
+                <div
+                    class="group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-white/10 to-transparent opacity-0 absolute top-0 right-0 bottom-0 left-0 overflow-hidden pointer-events-none">
+                    <!-- Grid Background -->
+                    <div
+                        class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,black,transparent)]">
+                    </div>
+
+                    <!-- Center Schematic Assembly -->
+                    <div
+                        class="absolute inset-0 flex items-center justify-center group-hover:scale-95 group-hover:opacity-40 transition-all duration-500">
+                        <!-- Outer Rotating Ring -->
+                        <div
+                            class="w-48 h-48 rounded-full border border-white/5 flex items-center justify-center scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-700 ease-out">
+                            <div
+                                class="absolute inset-0 rounded-full border-t border-l border-white/10 animate-[spin_12s_linear_infinite]">
+                            </div>
+
+                            <!-- Middle Ring -->
+                            <div
+                                class="w-32 h-32 rounded-full border border-white/5 flex items-center justify-center relative">
+                                <div
+                                    class="absolute inset-0 rounded-full border-b border-r border-emerald-500/20 animate-[spin_8s_linear_infinite_reverse]">
+                                </div>
+                                <!-- Orbiting Scanner -->
+                                <div class="absolute inset-0 animate-[spin_3s_linear_infinite]">
+                                    <div
+                                        class="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.8)]">
+                                    </div>
+                                </div>
+
+                                <!-- Core -->
+                                <div
+                                    class="w-20 h-20 rounded-full bg-white/[0.02] backdrop-blur-[1px] border border-white/10 flex items-center justify-center relative">
+                                    <div
+                                        class="absolute inset-0 rounded-full border-t border-emerald-500/40 animate-[spin_4s_linear_infinite]">
+                                    </div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                        stroke-linejoin="round" class="w-8 h-8 text-white/80">
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HUD Elements -->
+                    <div
+                        class="absolute top-6 left-6 transition-all duration-500 -translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                            <span class="text-[10px] font-mono text-emerald-500/90 tracking-widest uppercase">
+
+                            </span>
+                        </div>
+                        <div class="w-12 h-px bg-emerald-500/30"></div>
+                    </div>
+
+                    <div
+                        class="absolute bottom-6 right-6 text-right transition-all duration-500 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 delay-75">
+                        <div class="text-[9px] font-mono text-neutral-500 uppercase mb-0.5">
+
+                        </div>
+                        <div class="text-sm font-mono text-white font-medium"></div>
+                    </div>
+
+                    <!-- Decorative Crosshairs -->
+                    <div class="absolute top-1/2 left-4 w-1.5 h-px bg-white/20"></div>
+                    <div class="absolute top-1/2 right-4 w-1.5 h-px bg-white/20"></div>
+                    <div class="absolute top-4 left-1/2 h-1.5 w-px bg-white/20"></div>
+                    <div class="absolute bottom-4 left-1/2 h-1.5 w-px bg-white/20"></div>
+                </div>
+
+                <!-- Hover Button -->
+                <div
+                    class="absolute inset-0 flex items-center justify-center z-40 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" </svg>
+
+                </div>
+
+                <div
+                    class="p-8 h-full flex flex-col justify-between relative z-10 pointer-events-none group-hover:opacity-40 transition-opacity duration-300">
+                    <div class="flex justify-between items-start">
+                        <div class="p-3 bg-white/5 rounded-xl border border-white/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="component"
+                                class="lucide lucide-component w-6 h-6 text-white">
+
+                            </svg>
+                        </div>
+                        <span class="px-2 py-1 rounded border border-white/10 text-[10px] uppercase text-neutral-500">
+                            Internal
+                        </span>
+                    </div>
+
+                    <div class="">
+                        <h3 class="text-xl font-medium mb-2">Regulation-Triggered Demand</h3>
+                        <p class="text-sm text-neutral-500 leading-relaxed">
+                            Outreach synced to mandates, not trends.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4: Wide Card -->
+            <div class="group md:col-span-2 relative rounded-3xl overflow-hidden bg-neutral-900 border border-white/5 cursor-pointer transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="300">
+                <div
+                    class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105 opacity-50 group-hover:opacity-30 bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e168e200-dbe9-4ef1-96e7-7d1d585cf7c4_1600w.webp)]">
+                </div>
+                <div
+                    class="bg-center bg-gradient-to-t from-black via-black/50 to-transparent bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e168e200-dbe9-4ef1-96e7-7d1d585cf7c4_1600w.webp)] bg-cover absolute top-0 right-0 bottom-0 left-0">
+                </div>
+
+                <!-- Hover Button -->
+                <div
+                    class="absolute inset-0 flex items-center justify-center z-40 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" </svg>
+
+                </div>
+
+                <div class="absolute bottom-0 left-0 p-8 w-full">
+                    <div class="flex justify-between items-end">
+                        <div class="">
+                            <span class="text-xs font-mono text-blue-400 mb-2 block">
+                                Decision-Maker Routing Engine
+                            </span>
+                            <h3 class="text-3xl font-serif italic mb-2">Zero-Friction Meeting Conversion</h3>
+                            <p class="text-neutral-400 text-sm max-w-md">
+                                From signal → meeting without manual sales ops.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="relative z-10 py-24 border-t border-white/5 overflow-hidden">
+        <style>
+            .perspective-container {
+                perspective: 1000px;
+            }
+
+            .rotate-card {
+                transform-style: preserve-3d;
+                transition: transform 0.6s ease;
+            }
+
+            .group:hover .rotate-card {
+                transform: rotateY(-10deg) rotateX(5deg);
+            }
+        </style>
+        <div class="grid lg:grid-cols-2 gap-16 max-w-7xl mr-auto ml-auto pr-6 pl-6 gap-x-16 gap-y-16 items-center">
+            <!-- Left Column: Enhanced 3D Visualization -->
+            <div class="perspective-container group h-[500px] w-full flex items-center justify-center relative transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <!-- Background Effects -->
+                <div class="absolute inset-0 bg-emerald-500/20 blur-[120px] rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-700 animate-pulse"
+                    style="animation-duration: 4s;"></div>
+                <div
+                    class="absolute inset-0 bg-gradient-to-tr from-emerald-500/10 via-transparent to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-3xl">
+                </div>
+
+                <!-- Main 3D Card -->
+                <div
+                    class="rotate-card relative w-full h-full bg-[#0A0A0A]/90 border border-white/10 backdrop-blur-xl rounded-2xl flex flex-col overflow-hidden shadow-2xl transition-all duration-500 group-hover:border-white/20">
+                    <!-- Grid Background -->
+                    <div
+                        class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none">
+                    </div>
+
+                    <!-- Card Header -->
+                    <div
+                        class="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/5">
+                        <div class="flex items-center gap-3">
+                            <div class="flex gap-1.5">
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-yellow-500/50"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
+                            </div>
+                            <div
+                                class="px-3 py-1 rounded bg-black/40 border border-white/5 text-[10px] font-mono text-neutral-400 flex items-center gap-2">
+                                <svg class="w-3 h-3 text-neutral-600" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                                    </path>
+                                </svg>
+                                XGen_simulator_v1.run
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-[10px] font-mono text-emerald-500 tracking-wider">
+                                RUNNING
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="relative z-10 flex-1 p-6 flex flex-col gap-6 overflow-hidden">
+                        <!-- Top Row: Visualization -->
+                        <div class="flex gap-6 h-32">
+                            <!-- Left: Core Usage -->
+                            <div class="flex-1 space-y-2">
+                                <div class="flex justify-between text-[10px] font-mono text-neutral-500 mb-1">
+                                    <span>CORE_LOADING</span>
+                                    <span class="text-white">94%</span>
+                                </div>
+                                <div class="flex items-end gap-1 h-20 border-b border-white/5 pb-2">
+                                    <div class="w-1.5 h-[40%] bg-emerald-500/30 rounded-t-sm animate-pulse"></div>
+                                    <div class="w-1.5 h-[70%] bg-emerald-500/40 rounded-t-sm animate-pulse delay-75">
+                                    </div>
+                                    <div class="w-1.5 h-[50%] bg-emerald-500/30 rounded-t-sm animate-pulse delay-150">
+                                    </div>
+                                    <div class="w-1.5 h-[80%] bg-emerald-500/50 rounded-t-sm animate-pulse delay-100">
+                                    </div>
+                                    <div class="w-1.5 h-[60%] bg-emerald-500/40 rounded-t-sm animate-pulse delay-300">
+                                    </div>
+                                    <div
+                                        class="w-1.5 h-[90%] bg-emerald-500 rounded-t-sm shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse delay-75">
+                                    </div>
+                                    <div class="w-1.5 h-[40%] bg-emerald-500/30 rounded-t-sm animate-pulse delay-200">
+                                    </div>
+                                    <div class="w-1.5 h-[75%] bg-emerald-500/40 rounded-t-sm animate-pulse delay-100">
+                                    </div>
+                                    <div class="w-1.5 h-[55%] bg-emerald-500/30 rounded-t-sm animate-pulse delay-500">
+                                    </div>
+                                    <div class="w-1.5 h-[85%] bg-emerald-500/50 rounded-t-sm animate-pulse delay-150">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Circular Metric -->
+                            <div class="w-32 flex items-center justify-center relative">
+                                <svg class="w-24 h-24 transform -rotate-90">
+                                    <circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="4" fill="none"
+                                        class="text-white/5"></circle>
+                                    <circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="4" fill="none"
+                                        stroke-dasharray="251.2" stroke-dashoffset="60" class="text-emerald-500">
+                                    </circle>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="text-2xl font-medium text-white tracking-tighter animate-pulse">
+                                        98
+                                    </span>
+                                    <span class="text-[9px] font-mono text-neutral-500 uppercase">
+                                        Score
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Terminal Log -->
+                        <div
+                            class="flex-1 bg-black/40 rounded-lg border border-white/5 p-3 overflow-hidden font-mono text-[10px] text-neutral-400 space-y-1.5 relative">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10 pointer-events-none">
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-blue-400">➜</span>
+                                <span class="text-white">init_sequence --force</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-neutral-600">10:24:01</span>
+                                <span>Scanning regulatory signals... [OK]</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-neutral-600">10:24:02</span>
+                                <span>Mapping buyer org charts... [OK]</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-neutral-600">10:24:03</span>
+                                <span class="text-emerald-400">
+                                    Routing to Decision-Maker... [OK]
+                                </span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-neutral-600">10:24:04</span>
+                                <span>Meeting booked (Enterprise) [SUCCESS]</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="text-blue-400 animate-pulse">_</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div
+                        class="relative z-10 bg-white/[0.02] border-t border-white/5 p-4 flex justify-between items-center text-[10px] font-mono">
+                        <div class="flex gap-4">
+                            <div class="flex items-center gap-1.5 text-neutral-400">
+                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z">
+                                    </path>
+                                </svg>
+                                <span>CPU 12%</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-neutral-400">
+                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                                    </path>
+                                </svg>
+                                <span>MEM 4.2GB</span>
+                            </div>
+                        </div>
+                        <div class="text-emerald-500 flex items-center gap-1">
+                            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                            Connected
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Elements -->
+                <!-- Right Badge -->
+                <div class="absolute -right-6 top-[20%] z-20 animate-float">
+                    <div
+                        class="bg-[#161618] border border-white/10 p-4 rounded-xl shadow-2xl transform translate-z-10 transition-transform duration-500 group-hover:translate-x-2 group-hover:-translate-y-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs text-white font-medium">Efficiency</div>
+                                <div class="text-[10px] text-emerald-400 font-mono">
+                                    +74.5% Boost
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Left Badge (New) -->
+                <div class="absolute -left-4 bottom-[20%] z-20 animate-float" style="animation-delay: 2s;">
+                    <div
+                        class="bg-[#161618] border border-white/10 p-3 rounded-xl shadow-2xl transform translate-z-20 transition-transform duration-500 group-hover:-translate-x-2 delay-75 flex items-center gap-3">
+                        <div class="w-2 h-8 bg-blue-500/50 rounded-full"></div>
+                        <div>
+                            <div class="text-[10px] text-neutral-400 uppercase tracking-wider">
+                                Latency
+                            </div>
+                            <div class="text-sm text-white font-medium font-mono">14ms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Text Content -->
+            <div class="relative transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm" data-delay="100">
+                <!-- Decorative line -->
+                <div
+                    class="absolute -left-8 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent hidden lg:block">
+                </div>
+
+                <span
+                    class="text-emerald-500 text-xs font-mono tracking-widest uppercase mb-4 block flex items-center gap-2">
+                    <span class="w-8 h-px bg-emerald-500/50"></span>
+                    Revenue Simulation Engine
+                </span>
+                <h2 class="text-4xl md:text-5xl font-serif italic mb-6 tracking-tight text-white">
+                    Stop guessing. Start selling to forced buyers.
+                </h2>
+                <p class="text-neutral-400 text-sm leading-relaxed mb-8 max-w-md">
+                    We model buyer pressure, regulation timelines, and decision paths before
+                    outreach begins — so your team only speaks to organizations that must act.
+                </p>
+
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-4 text-sm text-neutral-300">
+                        <div
+                            class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center border border-white/10 text-emerald-500">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="">Regulation-triggered buyer identification</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-neutral-300">
+                        <div
+                            class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center border border-white/10 text-emerald-500">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="">Executive-level decision routing</span>
+                    </div>
+                </div>
+
+                <a href="https://cal.com/sanjeevanxgenautomations-jgbcm1/30min" target="_blank"
+                    rel="noopener noreferrer"
+                    class="group inline-flex items-center gap-2 text-sm text-white mt-10 border-b border-white/20 pb-1 hover:border-white transition-colors">
+                    View How It Works →
+                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+    <section id="protocol"
+        class="relative z-10 py-32 border-t border-white/5 bg-neutral-900/20 backdrop-blur-sm overflow-hidden">
+        <!-- Background Pattern -->
+        <div
+            class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 relative">
+            <!-- Header Section -->
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6 pb-8 border-b border-white/5">
+                <div class="max-w-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="relative flex h-2 w-2">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </div>
+                        <span class="text-emerald-500 text-xs font-mono tracking-widest uppercase">
+                            SYSTEM LOGIC
+                        </span>
+                    </div>
+                    <h2
+                        class="text-3xl md:text-4xl font-medium text-white tracking-tight transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                        From Buyer Signal to Signed Meeting
+                    </h2>
+                </div>
+                <div class="hidden md:flex items-center gap-4 text-xs font-mono text-neutral-500">
+                    <span class="uppercase tracking-wider">System Status</span>
+                    <span class="h-px w-8 bg-neutral-800"></span>
+                    <span class="text-emerald-500">Operating in Regulated Markets</span>
+                </div>
+            </div>
+
+            <!-- Process Grid -->
+            <div
+                class="bg-white/5 border border-white/5 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-4 gap-px">
+                <!-- Step 01: Signal Detection -->
+                <div class="group bg-[#050505] p-8 hover:bg-[#0A0A0A] transition-all duration-300 relative duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="0">
+                    <div
+                        class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                    </div>
+                    <div class="flex justify-between items-start mb-16">
+                        <span class="font-mono text-xs text-neutral-600 group-hover:text-emerald-500 transition-colors">
+                            01
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="telescope"
+                            class="lucide lucide-telescope w-5 h-5 text-neutral-600 group-hover:text-white transition-colors text-white">
+                            <path
+                                d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44">
+                            </path>
+                            <path d="m13.56 11.747 4.332-.924"></path>
+                            <path d="m16 21-3.105-6.21"></path>
+                            <path
+                                d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z">
+                            </path>
+                            <path d="m6.158 8.633 1.114 4.456"></path>
+                            <path d="m8 21 3.105-6.21"></path>
+                            <circle cx="12" cy="13" r="2"></circle>
+                        </svg>
+                    </div>
+                    <div class="space-y-3">
+                        <h3
+                            class="text-lg font-medium text-white group-hover:text-emerald-400 transition-colors tracking-tight">
+                            Signal Detection
+                        </h3>
+                        <p
+                            class="text-sm text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">
+                            We scan regulation pressure, compliance deadlines, and
+                            sustainability mandates to identify organizations forced to act.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 02: Buyer Mapping -->
+                <div class="group bg-[#050505] p-8 hover:bg-[#0A0A0A] transition-all duration-300 relative duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    <div
+                        class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-75">
+                    </div>
+                    <div class="flex justify-between items-start mb-16">
+                        <span class="font-mono text-xs text-neutral-600 group-hover:text-emerald-500 transition-colors">
+                            02
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="pen-tool"
+                            class="lucide lucide-pen-tool w-5 h-5 text-neutral-600 group-hover:text-white transition-colors text-white">
+                            <path
+                                d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z">
+                            </path>
+                            <path
+                                d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18">
+                            </path>
+                            <path d="m2.3 2.3 7.286 7.286"></path>
+                            <circle cx="11" cy="11" r="2"></circle>
+                        </svg>
+                    </div>
+                    <div class="space-y-3">
+                        <h3
+                            class="text-lg font-medium text-white group-hover:text-emerald-400 transition-colors tracking-tight">
+                            Buyer Mapping
+                        </h3>
+                        <p
+                            class="text-sm text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">
+                            We map decision-makers, budget owners, and internal blockers inside each target
+                            organization.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 03: Intent Simulation -->
+                <div class="group bg-[#050505] p-8 hover:bg-[#0A0A0A] transition-all duration-300 relative duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="200">
+                    <div
+                        class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                    </div>
+                    <div class="flex justify-between items-start mb-16">
+                        <span class="font-mono text-xs text-neutral-600 group-hover:text-emerald-500 transition-colors">
+                            03
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="cpu"
+                            class="lucide lucide-cpu w-5 h-5 text-neutral-600 group-hover:text-white transition-colors text-white">
+                            <path d="M12 20v2"></path>
+                            <path d="M12 2v2"></path>
+                            <path d="M17 20v2"></path>
+                            <path d="M17 2v2"></path>
+                            <path d="M2 12h2"></path>
+                            <path d="M2 17h2"></path>
+                            <path d="M2 7h2"></path>
+                            <path d="M20 12h2"></path>
+                            <path d="M20 17h2"></path>
+                            <path d="M20 7h2"></path>
+                            <path d="M7 20v2"></path>
+                            <path d="M7 2v2"></path>
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+                        </svg>
+                    </div>
+                    <div class="space-y-3">
+                        <h3
+                            class="text-lg font-medium text-white group-hover:text-emerald-400 transition-colors tracking-tight">
+                            Intent Simulation
+                        </h3>
+                        <p
+                            class="text-sm text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">
+                            Outreach paths are simulated before execution to predict who responds, who stalls, and who
+                            converts.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 04: Automated Booking -->
+                <div class="group bg-[#050505] p-8 hover:bg-[#0A0A0A] transition-all duration-300 relative duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="300">
+                    <div
+                        class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-150">
+                    </div>
+                    <div class="flex justify-between items-start mb-16">
+                        <span class="font-mono text-xs text-neutral-600 group-hover:text-emerald-500 transition-colors">
+                            04
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            data-lucide="globe"
+                            class="lucide lucide-globe w-5 h-5 text-neutral-600 group-hover:text-white transition-colors text-white">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                            <path d="M2 12h20"></path>
+                        </svg>
+                    </div>
+                    <div class="space-y-3">
+                        <h3
+                            class="text-lg font-medium text-white group-hover:text-emerald-400 transition-colors tracking-tight">
+                            Automated Booking
+                        </h3>
+                        <p
+                            class="text-sm text-neutral-500 leading-relaxed group-hover:text-neutral-400 transition-colors">
+                            Qualified conversations are routed and booked automatically — no reps, no chasing, no
+                            follow-ups.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services List -->
+    <section class="z-10 max-w-7xl border-white/5 border-t mr-auto ml-auto pt-24 pr-6 pb-24 pl-6 relative"
+        id="capabilities">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+            <div class="lg:col-span-4 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <h2 class="text-4xl md:text-5xl font-serif italic mb-6">What We Actually Build</h2>
+                <p class="text-neutral-400 text-sm leading-relaxed max-w-xs">
+                    Revenue infrastructure for climate-tech companies selling into regulated markets.
+                </p>
+            </div>
+
+            <div class="lg:col-span-8 flex flex-col transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="100">
+                <!-- Service Item 1 -->
+                <div class="group py-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors px-4 -mx-4 rounded-xl transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="0">
+                    <div class="flex items-center gap-6">
+                        <span class="text-xs font-mono text-neutral-600">01</span>
+                        <h3 class="text-2xl font-medium group-hover:translate-x-2 transition-transform duration-300">
+                            GTM System Architecture
+                        </h3>
+                    </div>
+                    <p
+                        class="text-sm text-neutral-500 max-w-xs md:text-right opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        ICP definition, buyer pressure mapping, deal-path design
+                    </p>
+                </div>
+
+                <!-- Service Item 2 -->
+                <div class="group py-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors px-4 -mx-4 rounded-xl transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    <div class="flex items-center gap-6">
+                        <span class="text-xs font-mono text-neutral-600">02</span>
+                        <h3 class="text-2xl font-medium group-hover:translate-x-2 transition-transform duration-300">
+                            Outbound Intelligence Layer
+                        </h3>
+                    </div>
+                    <p
+                        class="text-sm text-neutral-500 max-w-xs md:text-right opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        Data enrichment, intent signals, qualification logic
+                    </p>
+                </div>
+
+                <!-- Service Item 3 -->
+                <div class="group py-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors px-4 -mx-4 rounded-xl transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="200">
+                    <div class="flex items-center gap-6">
+                        <span class="text-xs font-mono text-neutral-600">03</span>
+                        <h3 class="text-2xl font-medium group-hover:translate-x-2 transition-transform duration-300">
+                            Automation & Routing Engine
+                        </h3>
+                    </div>
+                    <p
+                        class="text-sm text-neutral-500 max-w-xs md:text-right opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        Multi-channel outreach, response handling, meeting booking
+                    </p>
+                </div>
+
+                <!-- Service Item 4 -->
+                <div class="group py-8 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors px-4 -mx-4 rounded-xl transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="300">
+                    <div class="flex items-center gap-6">
+                        <span class="text-xs font-mono text-neutral-600">04</span>
+                        <h3 class="text-2xl font-medium group-hover:translate-x-2 transition-transform duration-300">
+                            Signal → Meeting Execution
+                        </h3>
+                    </div>
+                    <p
+                        class="text-sm text-neutral-500 max-w-xs md:text-right opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        Continuous optimization based on live market feedback
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="bg-neutral-900/10 z-10 border-white/5 border-t pt-32 pr-6 pb-32 pl-6 relative">
+        <style>
+            @keyframes beam-horz {
+                0% {
+                    left: -100px;
+                    opacity: 0;
+                }
+
+                20% {
+                    opacity: 1;
+                }
+
+                80% {
+                    opacity: 1;
+                }
+
+                100% {
+                    left: 100%;
+                    opacity: 0;
+                }
+            }
+
+            @keyframes beam-vert {
+                0% {
+                    top: -100px;
+                    opacity: 0;
+                }
+
+                20% {
+                    opacity: 1;
+                }
+
+                80% {
+                    opacity: 1;
+                }
+
+                100% {
+                    top: 100%;
+                    opacity: 0;
+                }
+            }
+
+            @keyframes pulse-glow {
+
+                0%,
+                100% {
+                    box-shadow: 0 0 0 0px rgba(16, 185, 129, 0);
+                }
+
+                50% {
+                    box-shadow: 0 0 15px 2px rgba(16, 185, 129, 0.3);
+                }
+            }
+        </style>
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+            <!-- Left Content -->
+            <div class="lg:col-span-5 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <span class="text-neutral-500 text-xs font-mono tracking-widest uppercase mb-2 block">
+                    GTM ARCHITECTURE
+                </span>
+                <h2 class="text-4xl md:text-5xl font-serif italic mb-6 text-white tracking-tight">
+                    Revenue Topology for Climate-Tech.
+                </h2>
+                <p class="text-neutral-400 text-sm leading-relaxed mb-8">
+                    A modular GTM system built for climate sales complexity — regulation,
+                    procurement, and long buyer cycles. Designed to eliminate bottlenecks across outreach,
+                    qualification, and conversion.
+                </p>
+
+                <div class="space-y-4">
+                    <div
+                        class="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5 group hover:border-white/20 transition-colors transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="zap" class="lucide lucide-zap w-4 h-4 text-white">
+                                <path
+                                    d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z">
+                                </path>
+                            </svg>
+                            <span class="text-sm font-medium text-neutral-200">
+                                First Qualified Signal
+                            </span>
+                        </div>
+                        <span class="font-mono text-sm text-neutral-400">&lt;<14 days</span>
+                    </div>
+                    <div
+                        class="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5 group hover:border-white/20 transition-colors transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="globe"
+                                class="lucide lucide-globe w-4 h-4 text-white">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                                <path d="M2 12h20"></path>
+                            </svg>
+                            <span class="text-sm font-medium text-neutral-200">
+                                Buyer Coverage
+                            </span>
+                        </div>
+                        <span class="font-mono text-sm text-neutral-400">
+                            Enterprise
+                        </span>
+                    </div>
+                    <div
+                        class="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5 group hover:border-white/20 transition-colors transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                        <div class="flex items-center gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="lock"
+                                class="lucide lucide-lock w-4 h-4 text-white">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span class="text-sm font-medium text-neutral-200">
+                                Compliance Readiness
+                            </span>
+                        </div>
+                        <span class="font-mono text-sm text-neutral-400">Built-In</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Visual (Line Tech Schema) -->
+            <div class="lg:col-span-7 relative transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="100">
+                <div
+                    class="aspect-square md:aspect-video w-full glass-panel rounded-2xl border border-white/10 overflow-hidden relative flex items-center justify-center bg-[#080808] transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                    <!-- Grid Bg (Subtle) -->
+                    <div
+                        class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] opacity-40">
+                    </div>
+
+                    <!-- Tech Lines Layout (Static, Schematic) -->
+                    <div class="flex pt-12 pr-12 pb-12 pl-12 absolute top-0 right-0 bottom-0 left-0 items-center justify-center"
+                        style="perspective: 1000px">
+                        <!-- 3D Scene Container -->
+                        <div
+                            class="relative w-full h-full max-w-[360px] max-h-[360px] flex items-center justify-center transform-style-preserve-3d">
+                            <!-- Ambient Backdrop Glow -->
+                            <div class="absolute inset-0 bg-emerald-500/10 blur-[80px] rounded-full opacity-40"></div>
+
+                            <!-- Orbital System -->
+                            <div
+                                class="relative w-full h-full flex items-center justify-center transform-style-preserve-3d">
+                                <!-- Outer Ring (Slow Z Rotation) -->
+                                <div
+                                    class="absolute w-[320px] h-[320px] rounded-full border border-white/5 border-dashed animate-[spin_60s_linear_infinite]">
+                                    <div
+                                        class="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-white/20 rounded-full">
+                                    </div>
+                                    <div
+                                        class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-white/20 rounded-full">
+                                    </div>
+                                </div>
+
+                                <!-- Gyro Ring 1 (X-Axis Tilt) -->
+                                <div
+                                    class="absolute inset-0 flex items-center justify-center rotate-x-75 transform-style-preserve-3d">
+                                    <div
+                                        class="w-[280px] h-[280px] rounded-full border border-white/10 border-t-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.15)] animate-[spin_12s_linear_infinite] flex items-center justify-center">
+                                        <div
+                                            class="absolute top-0 w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.8)]">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Gyro Ring 2 (Y-Axis Tilt) -->
+                                <div
+                                    class="absolute inset-0 flex items-center justify-center rotate-y-75 transform-style-preserve-3d">
+                                    <div
+                                        class="w-[240px] h-[240px] rounded-full border border-white/10 border-r-emerald-500/50 animate-[spin_16s_linear_infinite_reverse] flex items-center justify-center">
+                                        <div
+                                            class="absolute right-0 w-1.5 h-1.5 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.8)]">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Gyro Ring 3 (Diagonal) -->
+                                <div
+                                    class="absolute inset-0 flex items-center justify-center rotate-x-45 rotate-z-45 transform-style-preserve-3d">
+                                    <div
+                                        class="w-[200px] h-[200px] rounded-full border border-dashed border-white/10 animate-[spin_20s_linear_infinite]">
+                                    </div>
+                                </div>
+
+                                <!-- Central Core Node -->
+                                <div
+                                    class="relative w-24 h-24 transform-style-preserve-3d flex items-center justify-center">
+                                    <!-- Core Pulse -->
+                                    <div class="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse">
+                                    </div>
+
+                                    <!-- Core Sphere -->
+                                    <div
+                                        class="relative w-16 h-16 bg-[#0A0A0A] rounded-full border border-white/10 flex items-center justify-center shadow-2xl backdrop-blur-md z-10 group overflow-hidden transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                                        <div
+                                            class="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 to-transparent opacity-50">
+                                        </div>
+
+                                        <!-- Inner Rotating Icon -->
+                                        <div class="text-emerald-400 animate-[spin_8s_linear_infinite]">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                                stroke-linecap="round" stroke-linejoin="round"
+                                                class="lucide lucide-hexagon">
+                                                <path
+                                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                                </path>
+                                            </svg>
+                                        </div>
+
+                                        <!-- Scanning Highlight -->
+                                        <div
+                                            class="absolute inset-0 bg-gradient-to-t from-transparent via-white/10 to-transparent translate-y-[-100%] animate-[scan_3s_ease-in-out_infinite]">
+                                        </div>
+                                    </div>
+
+                                    <!-- Orbiting Satellite -->
+                                    <div
+                                        class="absolute inset-[-20px] animate-[spin_4s_linear_infinite] pointer-events-none">
+                                        <div
+                                            class="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.8)]">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Data Label 1 (Top Right) -->
+                            <div class="absolute top-4 -right-4 animate-float transform translate-z-10">
+                                <div class="flex flex-col items-end gap-1">
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="px-2 py-1 bg-neutral-900/90 border border-white/10 rounded backdrop-blur-sm shadow-lg">
+                                            <span
+                                                class="text-[9px] font-mono text-emerald-400 font-bold tracking-wider">
+                                                SYNCED
+                                            </span>
+                                        </div>
+                                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                                    </div>
+                                    <div class="h-8 w-px bg-gradient-to-b from-white/20 to-transparent mr-[3px]"></div>
+                                </div>
+                            </div>
+
+                            <!-- Floating Data Label 2 (Bottom Left) -->
+                            <div
+                                class="absolute bottom-4 -left-4 animate-[float_5s_ease-in-out_infinite_1.5s] transform translate-z-10">
+                                <div class="flex flex-col items-start gap-1">
+                                    <div class="h-8 w-px bg-gradient-to-t from-white/20 to-transparent ml-[3px]"></div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+                                        <div
+                                            class="px-2 py-1 bg-neutral-900/90 border border-white/10 rounded backdrop-blur-sm shadow-lg">
+                                            <span
+                                                class="text-[9px] font-mono text-neutral-400 font-bold tracking-wider">
+                                                FRICTION: 0.01%
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Decorative Grid Overlay -->
+                            <div class="absolute inset-0 pointer-events-none">
+                                <div
+                                    class="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent">
+                                </div>
+                                <div
+                                    class="absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-transparent via-white/10 to-transparent">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Left Data Box -->
+                    <div
+                        class="absolute bottom-6 left-6 p-3 border border-white/10 bg-neutral-900/90 text-[10px] font-mono space-y-1 z-10 w-32 backdrop-blur-md">
+                        <div class="flex justify-between text-neutral-500">
+                            <span class="">LOAD</span>
+                            <span class="text-white">12%</span>
+                        </div>
+                        <div class="w-full h-0.5 bg-neutral-800">
+                            <div class="w-[12%] h-full bg-white"></div>
+                        </div>
+                    </div>
+
+                    <!-- Top Right Data Box -->
+                    <div
+                        class="absolute top-6 right-6 p-3 border border-white/10 bg-neutral-900/90 text-[10px] font-mono space-y-1 z-10 w-auto backdrop-blur-md">
+                        <div class="flex justify-between gap-4 text-neutral-500">
+                            <span>PIPELINE</span>
+                            <span class="text-emerald-500 animate-pulse">STABLE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Contact/CTA Section with Custom Forms -->
+    <section id="use-cases" class="relative z-10 py-32 border-t border-white/5 bg-[#030303] overflow-hidden">
+        <!-- Ambient Background Glow -->
+        <div
+            class="absolute top-[20%] right-[10%] w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <!-- Header -->
+            <div class="mb-20 md:text-center max-w-3xl mx-auto">
+                <div
+                    class="flex items-center gap-2 justify-center mb-6 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+                    <span class="relative flex h-2 w-2">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs font-mono text-emerald-500 tracking-widest uppercase">Network Status:
+                        Operational</span>
+                </div>
+                <h2 class="text-5xl md:text-7xl font-serif italic mb-6 tracking-tight text-white transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    Global Buyer Discovery
+                </h2>
+                <p class="text-neutral-400 text-lg font-light leading-relaxed transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="200">
+                    Geography is not a constraint. Access is.
+                </p>
+            </div>
+
+            <!-- Bento Grid Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 h-auto md:h-[600px]">
+
+                <!-- Main Map / Infrastructure Card -->
+                <div class="md:col-span-8 bg-[#080808] border border-white/10 rounded-[32px] relative overflow-hidden group transition-all duration-1000 ease-out opacity-0 translate-y-8 blur-sm duration-700"
+                    data-delay="0">
+                    <!-- Map Background with Overlay -->
+                    <div
+                        class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-screen group-hover:scale-105 transition-transform duration-[2s] bg-[url(https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/d24bbfb5-ee1c-414e-86a1-235f1d292807_1600w.webp)]">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#080808]/50 to-transparent"></div>
+                    <div
+                        class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] opacity-50">
+                    </div>
+
+                    <!-- Top Status HUD -->
+                    <div class="absolute top-6 left-6 right-6 flex justify-between items-start z-20">
+                        <div
+                            class="flex items-center gap-3 bg-black/40 backdrop-blur-md border border-white/10 rounded-full px-4 py-2 shadow-lg">
+                            <div class="flex items-center gap-2">
+                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                                <span
+                                    class="text-[10px] font-mono text-emerald-500 font-medium tracking-wider">ACTIVE</span>
+                            </div>
+                            <div class="w-px h-3 bg-white/10"></div>
+                            <span class="text-[10px] font-mono text-neutral-400">CLIMATE MARKETS</span>
+                        </div>
+
+                        <!-- Radar -->
+                        <div
+                            class="w-24 h-24 rounded-full border border-white/5 bg-white/[0.01] backdrop-blur-[2px] flex items-center justify-center relative -mr-4 -mt-4 group-hover:bg-white/[0.03] transition-colors">
+                            <div class="absolute inset-0 rounded-full border-t border-white/20 animate-spin"></div>
+                            <div class="absolute inset-4 rounded-full border border-white/5"></div>
+                            <span class="text-[8px] font-mono text-white/40 tracking-widest">SCANNING</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map Nodes -->
+                    <div class="absolute top-[30%] left-[25%] group/node cursor-crosshair">
+                        <div
+                            class="w-2 h-2 bg-white rounded-full shadow-[0_0_15px_rgba(255,255,255,0.8)] relative z-10">
+                        </div>
+                        <div
+                            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white/10 rounded-full animate-ping">
+                        </div>
+                        <div
+                            class="absolute left-6 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur border border-white/10 px-3 py-1.5 rounded opacity-0 group-hover/node:opacity-100 transition-opacity translate-x-2 group-hover/node:translate-x-0 duration-300">
+                            <div class="text-[10px] font-mono text-white">Node_84</div>
+                            <div class="text-[9px] font-mono text-emerald-500">99.9% Uptime</div>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-[40%] right-[35%] group/node cursor-crosshair">
+                        <div
+                            class="w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.8)] relative z-10">
+                        </div>
+                        <div
+                            class="absolute right-6 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur border border-white/10 px-3 py-1.5 rounded opacity-0 group-hover/node:opacity-100 transition-opacity -translate-x-2 group-hover/node:translate-x-0 duration-300 text-right">
+                            <div class="text-[10px] font-mono text-white">Relay_Alpha</div>
+                            <div class="text-[9px] font-mono text-emerald-500">Active</div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Stats Panel -->
+                    <div
+                        class="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black via-black/90 to-transparent pt-32">
+                        <div class="flex flex-col md:flex-row justify-between items-end gap-8">
+                            <div class="max-w-md">
+                                <div class="flex gap-2 mb-4">
+                                    <span
+                                        class="px-2 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-neutral-300 backdrop-blur-sm">
+                                        GLOBE: 24/7
+                                    </span>
+                                    <span
+                                        class="px-2 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-neutral-300 backdrop-blur-sm">
+                                        Load: 82%
+                                    </span>
+                                </div>
+                                <h3 class="text-3xl font-medium text-white mb-2 tracking-tight">Cross-Border Buyer
+                                    Intelligence
+                                </h3>
+                                <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                                    We unlock buyers in markets founders can’t reach alone.
+                                </p>
+                            </div>
+
+                            <div
+                                class="grid grid-cols-2 gap-8 w-full md:w-auto border-t md:border-t-0 md:border-l border-white/10 pt-6 md:pt-0 md:pl-8">
+                                <div>
+                                    <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1 tracking-wider">
+                                        Accuracy</div>
+                                    <div class="text-xl font-mono text-white">99.9%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1 tracking-wider">
+                                        Qualified Meetings</div>
+                                    <div class="text-xl font-mono text-emerald-400">100+</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Stack Cards -->
+                <div class="md:col-span-4 flex flex-col gap-6 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+
+                    <!-- Card 01: Zero Trust -->
+                    <div class="flex-1 bg-neutral-900/40 border border-white/5 rounded-[32px] p-8 relative overflow-hidden group hover:border-white/10 hover:bg-neutral-900/60 transition-all duration-500 opacity-0 translate-y-8 blur-sm duration-700 ease-out"
+                        data-delay="0">
+                        <!-- Hover Gradient -->
+                        <div
+                            class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        </div>
+
+                        <!-- Icon/Decoration -->
+                        <div
+                            class="absolute top-8 right-8 text-white/5 group-hover:text-emerald-500/10 transition-colors duration-500 transform group-hover:scale-110">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="0.5">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+
+                        <div class="relative z-10 h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <span
+                                    class="text-4xl font-light text-white/10 font-mono group-hover:text-emerald-500/30 transition-colors">01</span>
+                            </div>
+
+                            <div class="mt-auto">
+                                <h4
+                                    class="text-xl font-medium text-white mb-2 group-hover:translate-x-1 transition-transform">
+                                    Geography-Aware Targeting</h4>
+                                <p class="text-sm text-neutral-500 leading-relaxed font-light">
+                                    We handle buyer access across markets so founders stay focused on building and
+                                    deploying.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 02: Self-Healing -->
+                    <div class="flex-1 bg-neutral-900/40 border border-white/5 rounded-[32px] p-8 relative overflow-hidden group hover:border-white/10 hover:bg-neutral-900/60 transition-all duration-500 opacity-0 translate-y-8 blur-sm duration-700 ease-out"
+                        data-delay="100">
+                        <!-- Hover Gradient -->
+                        <div
+                            class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        </div>
+
+                        <!-- Icon/Decoration -->
+                        <div
+                            class="absolute top-8 right-8 text-white/5 group-hover:text-blue-500/10 transition-colors duration-500 transform group-hover:rotate-90">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="0.5">
+                                <path d="M12 2v4"></path>
+                                <path d="m16.2 7.8 2.9-2.9"></path>
+                                <path d="M18 12h4"></path>
+                                <path d="m16.2 16.2 2.9 2.9"></path>
+                                <path d="M12 18v4"></path>
+                                <path d="m4.9 19.1 2.9-2.9"></path>
+                                <path d="M2 12h4"></path>
+                                <path d="m4.9 4.9 2.9 2.9"></path>
+                            </svg>
+                        </div>
+
+                        <div class="relative z-10 h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <span
+                                    class="text-4xl font-light text-white/10 font-mono group-hover:text-blue-500/30 transition-colors">02</span>
+                            </div>
+
+                            <div class="mt-auto">
+                                <h4
+                                    class="text-xl font-medium text-white mb-2 group-hover:translate-x-1 transition-transform">
+                                    Cross-Border GTM Execution</h4>
+                                <p class="text-sm text-neutral-500 leading-relaxed font-light">
+                                    We handle buyer access across markets so founders stay focused on building and
+                                    deploying.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Comparison Section -->
+    <section id="comparison" class="relative z-10 py-32 border-t border-white/5 bg-[#050505] overflow-hidden">
+        <!-- Ambient Glow -->
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/[0.03] rounded-full blur-[120px] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <!-- Header -->
+            <div class="mb-10 md:text-center max-w-3xl mx-auto transition-all duration-700 ease-out" data-delay="0">
+                <h2 class="text-4xl md:text-6xl font-serif italic mb-6 tracking-tight text-white">
+                    Manual vs <span class="text-emerald-400">System</span>
+                </h2>
+                <p class="text-neutral-500 text-lg font-light leading-relaxed">
+                    Automating the path from pilot to contract.
+                </p>
+            </div>
+
+            <!-- Focus Sentence -->
+            <div class="mb-20 text-center transition-all duration-700 ease-out" data-delay="100">
+                <div class="group inline-block cursor-default">
+                    <p
+                        class="text-2xl md:text-3xl font-serif italic text-neutral-400 transition-all duration-700 group-hover:text-emerald-400 group-hover:scale-105 group-hover:tracking-widest">
+                        Founders hustle. <span class="text-white group-hover:text-emerald-500 transition-colors">Systems
+                            scale.</span>
+                    </p>
+                    <div
+                        class="h-px w-0 bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent mx-auto mt-4 group-hover:w-full transition-all duration-1000 ease-in-out">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+
+                <!-- DIY Column -->
+                <div class="glass-panel rounded-[32px] p-8 md:p-12 border border-white/5 bg-neutral-900/10 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-center text-neutral-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-medium text-white/80">Do It Yourself</h3>
+                            <p class="text-[10px] font-mono text-neutral-600 uppercase tracking-widest mt-1">
+                                Founder-led
+                                outreach</p>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full border border-neutral-800 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:border-neutral-700 transition-colors">
+                                <div class="w-1 h-1 bg-neutral-600 rounded-full"></div>
+                            </div>
+                            <span class="text-neutral-500 text-sm font-light leading-snug">Manual prospecting
+                                eats
+                                founder time</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full border border-neutral-800 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:border-neutral-700 transition-colors">
+                                <div class="w-1 h-1 bg-neutral-600 rounded-full"></div>
+                            </div>
+                            <span class="text-neutral-500 text-sm font-light leading-snug">Guessing who the real
+                                buyer
+                                is</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full border border-neutral-800 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:border-neutral-700 transition-colors">
+                                <div class="w-1 h-1 bg-neutral-600 rounded-full"></div>
+                            </div>
+                            <span class="text-neutral-500 text-sm font-light leading-snug">Limited to one
+                                geography or
+                                network</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full border border-neutral-800 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:border-neutral-700 transition-colors">
+                                <div class="w-1 h-1 bg-neutral-600 rounded-full"></div>
+                            </div>
+                            <span class="text-neutral-500 text-sm font-light leading-snug">Inconsistent
+                                messaging and
+                                follow-ups</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full border border-neutral-800 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:border-neutral-700 transition-colors">
+                                <div class="w-1 h-1 bg-neutral-600 rounded-full"></div>
+                            </div>
+                            <span class="text-neutral-500 text-sm font-light leading-snug">No repeatable system
+                                to
+                                scale</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- XGen Column -->
+                <div class="glass-panel rounded-[32px] p-8 md:p-12 border border-emerald-500/20 bg-emerald-500/[0.02] transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm shadow-[0_0_50px_rgba(16,185,129,0.05)]"
+                    data-delay="200">
+                    <div class="flex items-center gap-4 mb-10">
+                        <div
+                            class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 2v4" />
+                                <path d="m16.2 7.8 2.9-2.9" />
+                                <path d="M18 12h4" />
+                                <path d="m16.2 16.2 2.9 2.9" />
+                                <path d="M12 18v4" />
+                                <path d="m4.9 19.1 2.9-2.9" />
+                                <path d="M2 12h4" />
+                                <path d="m4.9 4.9 2.9 2.9" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-medium text-white">XGenAutomations</h3>
+                            <p class="text-[10px] font-mono text-emerald-500 uppercase tracking-widest mt-1">
+                                Climate-Tech GTM System</p>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:bg-emerald-500/20 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-500">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </div>
+                            <span class="text-white text-sm font-medium leading-snug">Automated buyer discovery
+                                and
+                                outreach</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:bg-emerald-500/20 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-500">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </div>
+                            <span class="text-white text-sm font-medium leading-snug">Decision-makers mapped
+                                before
+                                contact</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:bg-emerald-500/20 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-500">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </div>
+                            <span class="text-white text-sm font-medium leading-snug">Global buyer access across
+                                regions</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:bg-emerald-500/20 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-500">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </div>
+                            <span class="text-white text-sm font-medium leading-snug">Tested, climate-specific
+                                messaging</span>
+                        </li>
+                        <li class="flex items-start gap-4 group/item">
+                            <div
+                                class="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 mt-0.5 group-hover/item:bg-emerald-500/20 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-500">
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
+                            </div>
+                            <span class="text-white text-sm font-medium leading-snug">Repeatable system that
+                                runs
+                                without founders</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="z-10 bg-[#050505] w-full border-t border-white/5 pt-24 pr-6 pb-24 pl-6 relative overflow-hidden"
+        id="faq">
+        <!-- Background Accents -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-[20%] left-[-5%] w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[120px]">
+            </div>
+            <div
+                class="absolute bottom-[10%] right-[-5%] w-[350px] h-[350px] bg-emerald-900/10 rounded-full blur-[100px]">
+            </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto relative z-10">
+            <!-- Section Header -->
+            <div class="text-center mb-16 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="0">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-[10px] uppercase tracking-widest text-neutral-400 mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Frequently Asked Questions
+                </div>
+                <h2 class="text-4xl md:text-6xl font-serif italic text-white/90 tracking-tight mb-4">
+                    Answers. <span class="text-emerald-400">Delivered.</span>
+                </h2>
+                <p class="text-neutral-500 text-lg font-light max-w-xl mx-auto">
+                    The questions climate-tech founders ask before scaling GTM.
+                </p>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="space-y-4" id="faq-accordion">
+
+                <!-- FAQ Item 1 -->
+                <div class="faq-item group glass-panel rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/20 cursor-pointer opacity-0 translate-y-8 blur-sm"
+                    data-delay="100" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between p-6 md:p-7">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-400">
+                                    <path d="M12 8V4H8" />
+                                    <rect width="16" height="12" x="4" y="8" rx="2" />
+                                    <path d="M2 14h2" />
+                                    <path d="M20 14h2" />
+                                    <path d="M15 13v2" />
+                                    <path d="M9 13v2" />
+                                </svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-medium text-white/90 tracking-tight">What do you
+                                actually set up for us?</h3>
+                        </div>
+                        <div
+                            class="faq-icon w-8 h-8 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-emerald-500/30 group-hover:bg-emerald-500/5 ml-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-neutral-400 transition-transform duration-300">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="px-6 md:px-7 pb-6 md:pb-7 pt-0">
+                            <div class="pl-14 border-l border-emerald-500/20 ml-[5px]">
+                                <p class="text-neutral-400 text-sm leading-relaxed font-light">
+                                    We set up the logic and systems that determine who you should talk to, when outreach
+                                    should happen, and how conversations move toward meetings.
+                                    This includes defining buyer profiles, mapping regulatory and operational pressure,
+                                    automating multi-channel outreach, and routing
+                                    responses directly to the right decision-makers. Once deployed, the system runs
+                                    continuously with minimal founder involvement.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="faq-item group glass-panel rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/20 cursor-pointer opacity-0 translate-y-8 blur-sm"
+                    data-delay="200" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between p-6 md:p-7">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-400">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-medium text-white/90 tracking-tight">Will this work if
+                                we don’t have case studies or big customer logos yet?</h3>
+                        </div>
+                        <div
+                            class="faq-icon w-8 h-8 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-emerald-500/30 group-hover:bg-emerald-500/5 ml-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-neutral-400 transition-transform duration-300">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="px-6 md:px-7 pb-6 md:pb-7 pt-0">
+                            <div class="pl-14 border-l border-emerald-500/20 ml-[5px]">
+                                <p class="text-neutral-400 text-sm leading-relaxed font-light">
+                                    Yes. The system does not depend on social proof or brand recognition. Many
+                                    climate-tech buyers are required to
+                                    evaluate solutions due to regulation, mandates, or operational risk, regardless of
+                                    company size. We focus on reaching those buyers,
+                                    which allows early-stage teams to access serious conversations without relying on
+                                    credibility signals they haven’t built yet.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="faq-item group glass-panel rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/20 cursor-pointer opacity-0 translate-y-8 blur-sm"
+                    data-delay="300" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between p-6 md:p-7">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-400">
+                                    <path d="M2 20h.01" />
+                                    <path d="M7 20v-4" />
+                                    <path d="M12 20v-8" />
+                                    <path d="M17 20V8" />
+                                    <path d="M22 4v16" />
+                                </svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-medium text-white/90 tracking-tight">How is this
+                                different from hiring an SDR team or lead gen agency?</h3>
+                        </div>
+                        <div
+                            class="faq-icon w-8 h-8 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-emerald-500/30 group-hover:bg-emerald-500/5 ml-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-neutral-400 transition-transform duration-300">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="px-6 md:px-7 pb-6 md:pb-7 pt-0">
+                            <div class="pl-14 border-l border-emerald-500/20 ml-[5px]">
+                                <p class="text-neutral-400 text-sm leading-relaxed font-light">
+                                    SDR teams rely on manual execution and volume to create opportunities.
+                                    XGenAutomations replaces manual work
+                                    with a system that prioritizes precision and authority. Instead of chasing replies
+                                    or running generic sequences,
+                                    the system filters for buyers who can actually move deals forward and routes only
+                                    those conversations into your calendar.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="faq-item group glass-panel rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/20 cursor-pointer opacity-0 translate-y-8 blur-sm"
+                    data-delay="400" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between p-6 md:p-7">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-400">
+                                    <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                                    <rect width="20" height="14" x="2" y="6" rx="2" />
+                                </svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-medium text-white/90 tracking-tight">How soon should we
+                                expect meetings?</h3>
+                        </div>
+                        <div
+                            class="faq-icon w-8 h-8 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-emerald-500/30 group-hover:bg-emerald-500/5 ml-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-neutral-400 transition-transform duration-300">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="px-6 md:px-7 pb-6 md:pb-7 pt-0">
+                            <div class="pl-14 border-l border-emerald-500/20 ml-[5px]">
+                                <p class="text-neutral-400 text-sm leading-relaxed font-light">
+                                    Qualified buyer signals typically appear within weeks, but meeting volume
+                                    depends on buyer readiness, procurement timelines, and regulatory cycles. The goal
+                                    is not speed
+                                    for its own sake, but consistent access to decision-makers with real buying
+                                    authority.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="faq-item group glass-panel rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/20 cursor-pointer opacity-0 translate-y-8 blur-sm"
+                    data-delay="500" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between p-6 md:p-7">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" class="text-emerald-400">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                            </div>
+                            <h3 class="text-base md:text-lg font-medium text-white/90 tracking-tight">What happens if
+                                the market or regulations change?</h3>
+                        </div>
+                        <div
+                            class="faq-icon w-8 h-8 rounded-full border border-white/10 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:border-emerald-500/30 group-hover:bg-emerald-500/5 ml-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-neutral-400 transition-transform duration-300">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                        <div class="px-6 md:px-7 pb-6 md:pb-7 pt-0">
+                            <div class="pl-14 border-l border-emerald-500/20 ml-[5px]">
+                                <p class="text-neutral-400 text-sm leading-relaxed font-light">
+                                    The system adapts.
+                                    Buyer logic and targeting rules are updated based on live signals — not locked
+                                    campaigns.
+                                    This is why we call it infrastructure, not a one-time outreach effort.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom CTA -->
+            <div class="text-center mt-16 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                data-delay="600">
+                <p class="text-neutral-500 text-sm mb-4">Still have questions?</p>
+                <a href="#inquire"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-black text-sm font-semibold rounded-full hover:bg-neutral-200 transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.25)]">
+                    Let's Talk
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Accordion Script -->
+    <script>
+        function toggleFaq(item) {
+            const answer = item.querySelector('.faq-answer');
+            const icon = item.querySelector('.faq-icon svg');
+            const isOpen = item.classList.contains('faq-open');
+
+            document.querySelectorAll('.faq-item.faq-open').forEach(openItem => {
+                if (openItem !== item) {
+                    openItem.classList.remove('faq-open');
+                    openItem.querySelector('.faq-answer').style.maxHeight = '0px';
+                    openItem.querySelector('.faq-icon svg').style.transform = 'rotate(0deg)';
+                    openItem.style.borderColor = '';
+                    openItem.style.background = '';
+                }
+            });
+
+            if (isOpen) {
+                item.classList.remove('faq-open');
+                answer.style.maxHeight = '0px';
+                icon.style.transform = 'rotate(0deg)';
+                item.style.borderColor = '';
+                item.style.background = '';
+            } else {
+                item.classList.add('faq-open');
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+                item.style.borderColor = 'rgba(16, 185, 129, 0.15)';
+                item.style.background = 'rgba(16, 185, 129, 0.03)';
+            }
+        }
+    </script>
+
+    <!-- Contact / System Access Section -->
+    <section id="inquire" class="relative z-10 py-32 px-6">
+        <div
+            class="max-w-4xl mx-auto glass-panel rounded-[32px] p-8 md:p-16 border border-white/10 relative overflow-hidden transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm">
+            <!-- Glow Effect -->
+            <div
+                class="absolute -top-20 -right-20 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none">
+            </div>
+
+            <div class="relative z-10 grid md:grid-cols-2 gap-12">
+                <div class="flex flex-col justify-between transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="0">
+                    <div class="">
+                        <h2 class="text-4xl md:text-5xl font-serif italic mb-4">
+                            SYSTEM ACCESS
+                        </h2>
+                        <p class="text-neutral-400 text-sm mb-4">
+                            Activate Your Buyer Acquisition System.
+                        </p>
+                        <a href="https://cal.com/sanjeevanxgenautomations-jgbcm1/30min" target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-500/10 text-emerald-500 text-[10px] font-mono uppercase tracking-widest rounded-full border border-emerald-500/20 hover:bg-emerald-500/20 transition-all mb-8">
+                            Click
+                        </a>
+                    </div>
+
+                    <div class="space-y-4 hidden md:block">
+                        <div class="flex items-center gap-3 text-sm text-neutral-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" data-lucide="mail"
+                                class="lucide lucide-mail w-4 h-4 text-neutral-500 text-white">
+                                <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path>
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            </svg>
+                            <a href="mailto:info@xgenautomations.com" class="hover:underline">
+                                info@xgenautomations.com
+                            </a>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Operating Model
+                            </p>
+                            <div class="text-sm text-neutral-300">
+                                Remote · Global Outreach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Content Container -->
+                <div class="flex flex-col gap-8 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    <!-- System Protocol Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div
+                            class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-sm group/spec hover:border-emerald-500/30 transition-colors">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1 rounded bg-emerald-500/10 text-emerald-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="m12 14 4-4" />
+                                        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                                    </svg>
+                                </div>
+                                <span
+                                    class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Live</span>
+                            </div>
+                            <div class="text-sm font-mono text-white tracking-tight">24/7</div>
+                        </div>
+
+                        <div
+                            class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-sm group/spec hover:border-emerald-500/30 transition-colors">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1 rounded bg-blue-500/10 text-blue-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                </div>
+                                <span class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">First
+                                    Signal</span>
+                            </div>
+                            <div class="text-sm font-mono text-white tracking-tight">&lt;14days</div>
+                        </div>
+
+                        <div
+                            class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-sm group/spec hover:border-emerald-500/30 transition-colors">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1 rounded bg-emerald-500/10 text-emerald-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M12 2v4" />
+                                        <path d="m16.2 7.8 2.9-2.9" />
+                                        <path d="M18 12h4" />
+                                        <path d="m16.2 16.2 2.9 2.9" />
+                                        <path d="M12 18v4" />
+                                        <path d="m4.9 19.1 2.9-2.9" />
+                                        <path d="M2 12h4" />
+                                        <path d="m4.9 4.9 2.9 2.9" />
+                                    </svg>
+                                </div>
+                                <span class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Buyer
+                                    Layer</span>
+                            </div>
+                            <div class="text-sm font-mono text-emerald-500 tracking-tight">C-level / VP</div>
+                        </div>
+
+                        <div
+                            class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-sm group/spec hover:border-emerald-500/30 transition-colors">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="p-1 rounded bg-blue-500/10 text-blue-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                                        <path d="M2 12h20" />
+                                    </svg>
+                                </div>
+                                <span
+                                    class="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Coverage</span>
+                            </div>
+                            <div class="text-sm font-mono text-white tracking-tight">Global</div>
+                        </div>
+                    </div>
+
+                    <!-- CTA Button Container -->
+                    <div class="flex flex-col gap-4">
+                        <div
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 w-fit">
+                            <span class="relative flex h-2 w-2">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span
+                                class="text-[9px] font-mono text-emerald-500 font-bold uppercase tracking-wider">Connection
+                                Ready</span>
+                        </div>
+
+                        <a href="https://cal.com/sanjeevanxgenautomations-jgbcm1/30min" target="_blank"
+                            rel="noopener noreferrer"
+                            class="group relative inline-flex items-center justify-center gap-3 px-8 py-5 bg-white text-black text-base font-bold rounded-2xl hover:bg-neutral-200 transition-all duration-300 shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:shadow-[0_0_50px_rgba(255,255,255,0.4)] hover:scale-[1.02]">
+                            Request Network Access
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="transform group-hover:translate-x-1 transition-transform">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </a>
+
+                        <p class="text-[10px] text-neutral-600 font-mono text-center md:text-left">
+                            * Access granted based on market fit and current system capacity.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="z-10 bg-[#050505] border-white/5 border-t pt-20 pr-6 pb-10 pl-6 relative overflow-hidden">
+        <!-- Top Green Gradient Border -->
+        <div
+            class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent">
+        </div>
+
+        <!-- Top Middle Green Glow -->
+        <div
+            class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-3xl h-32 bg-emerald-500/10 blur-[80px] -translate-y-1/2 pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+                <div class="md:col-span-2 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="0">
+                    <h1 class="text-6xl md:text-8xl font-serif italic mb-6 text-white/90">
+                        XGen
+                        Automations.
+                    </h1>
+                    <p class="text-neutral-500 max-w-sm text-sm">
+                        Scaling your impact with AI-powered connections.
+                    </p>
+                </div>
+
+                <div class="space-y-4 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="100">
+                    <h4 class="text-xs font-mono text-white/40 uppercase tracking-widest">
+                        Index
+                    </h4>
+                    <ul class="space-y-2 text-sm text-neutral-400">
+                        <li class="">
+                            <a href="#protocol" class="hover:text-white transition-colors">System</a>
+                        </li>
+                        <li>
+                            <a href="#capabilities" class="hover:text-white transition-colors">
+                                Services
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#use-cases" class="hover:text-white transition-colors">
+                                Use-cases
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#projects" class="hover:text-white transition-colors">
+                                Outcomes
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="space-y-4 transition-all duration-700 ease-out opacity-0 translate-y-8 blur-sm"
+                    data-delay="200">
+                    <h4 class="text-xs font-mono text-white/40 uppercase tracking-widest">
+                        Connect
+                    </h4>
+                    <ul class="space-y-2 text-sm text-neutral-400">
+                        <li>
+
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.linkedin.com/in/sanjeevan-p-1098b8344" target="_blank"
+                                rel="noopener noreferrer" class="hover:text-white transition-colors">
+                                LinkedIn
+                            </a>
+                        <li>
+                            <a href="mailto:info@xgenautomations.com" class="hover:text-white transition-colors">
+                                Email
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://cal.com/sanjeevanxgenautomations-jgbcm1/30min" target="_blank"
+                                rel="noopener noreferrer" class="hover:text-white transition-colors">
+                                Access
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-xs text-neutral-600">
+                <span>© 2025 XGen Automations.com</span>
+                <div class="flex gap-6 mt-4 md:mt-0">
+
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize Icons -->
+    <script>
+        lucide.createIcons({
+            attrs: {
+                "stroke-width": 1.5,
+                "class": "text-white"
+            }
+        });
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.dataset.delay || 0;
+                    setTimeout(() => {
+                        entry.target.classList.remove('opacity-0', 'translate-y-8', 'blur-sm');
+                        entry.target.classList.add('opacity-100', 'translate-y-0', 'blur-0');
+                    }, delay);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const animatedSelectors = [
+                '#hero-section h1', '#hero-section p', '#hero-section .inline-flex', '#hero-section #hero-dashboard',
+                'section h2', 'section h3', 'section p', 'section .group',
+                '.grid > div', '#capabilities .group', 'form label', 'form input', 'form button', '.glass-panel',
+                '#faq .text-center', '#faq .faq-item', '#faq .text-center + div'
+            ];
+
+            const elements = document.querySelectorAll(animatedSelectors.join(','));
+            elements.forEach((el) => {
+                // Prevent double animation of nested elements (e.g. p inside a card)
+                if (el.closest('.grid > div') && el.tagName !== 'DIV') return;
+                if (el.closest('.group') && !el.classList.contains('group')) return;
+
+                el.classList.add('transition-all', 'duration-700', 'ease-out', 'opacity-0', 'translate-y-8', 'blur-sm');
+
+                // Stagger for Grids and Lists
+                if (el.parentElement.classList.contains('grid') || el.parentElement.classList.contains('flex-col')) {
+                    const index = Array.from(el.parentElement.children).indexOf(el);
+                    el.dataset.delay = index * 100;
+                }
+
+                observer.observe(el);
+            });
+        });
+    </script>
+
+    <script>
+        let ticking = false;
+
+        function updateDashboard() {
+            // Performance: Bail if on mobile
+            if (window.innerWidth < 768) return;
+
+            const hero = document.getElementById('hero-section');
+            const dashboard = document.getElementById('hero-dashboard');
+            if (hero && dashboard) {
+                const scrollY = window.scrollY;
+                const heroHeight = hero.offsetHeight;
+                const progress = Math.min(Math.max(scrollY / (heroHeight * 0.8), 0), 1);
+                const rotate = 45 * (1 - progress);
+                const scale = 0.9 + (progress * 0.2);
+
+                dashboard.style.setProperty('--tw-rotate-x', `${rotate}deg`);
+                dashboard.style.setProperty('--tw-scale-x', scale);
+                dashboard.style.setProperty('--tw-scale-y', scale);
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    updateDashboard();
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Initialize state immediately
+        updateDashboard();
+    </script>
+
+</body>
+
+</html>
